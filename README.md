@@ -1,78 +1,36 @@
-WorkManager Codelab
-===================================
+# Tugas 12: Android Studio - Repository Pattern & WorkManager
 
-This repository contains the code for the
-[WorkManager Codelab](https://codelabs.developers.google.com/codelabs/android-workmanager):
+Aplikasi ini merupakan hasil penyempurnaan arsitektur Android dengan menerapkan **Repository Pattern** untuk abstraksi multi-source data (Room DB & REST API Network) serta penjadwalan tugas latar belakang (background task) yang terjamin menggunakan **WorkManager**.
 
-Java version
---------------
+---
 
-The Java version of this codelab is available under the
-[`Java`](https://github.com/googlecodelabs/android-workmanager/tree/java) branch of this
-repository.
+## 👤 Identitas Lengkap
+* **Nama:** Abinaya Azhar Probo Kusumo
+* **NIM:** 452024611054
+* **Program Studi:** Teknik Informatika (Kelas A, Angkatan 2024)
+* **Afiliasi:** Universitas Darussalam Gontor (UNIDA Gontor)
 
-Introduction
-------------
+---
 
-At I/O 2018 Google announced [Android Jetpack](https://developer.android.com//jetpack/),
-a collection of libraries, tools and architectural guidance to accelerate and simplify the
-development of great Android apps. One of those libraries is the
-[WorkManager library](https://developer.android.com/topic/libraries/architecture/workmanager/).
-The WorkManager library provides a unified API for deferrable one-off or recurring background tasks
-that need guaranteed execution. You can learn more by reading the
-[WorkManager Guide](https://developer.android.com/topic/libraries/architecture/workmanager/), the
-[WorkManager Reference](https://developer.android.com/reference/androidx/work/package-summary)
-or doing the
-[WorkManager Codelab](https://codelabs.developers.google.com/codelabs/android-workmanager).
+## 📚 Keuntungan Menggunakan Repository Pattern
+Repository Pattern bertindak sebagai sebuah lapisan abstraksi (*abstraction layer*) yang menengahi antara komponen UI Controller / ViewModel dengan berbagai macam sumber data (*data sources*), baik itu *Local Database* (seperti Room) maupun *Remote API* (seperti Retrofit). Ketika sebuah aplikasi memiliki lebih dari satu sumber data, pola ini memberikan keuntungan luar biasa dalam menjaga kebersihan arsitektur kode (*separation of concerns*). ViewModel tidak perlu tahu atau peduli dari mana data diambil atau bagaimana data tersebut di-cache, ia hanya meminta data secara langsung dari kelas Repositori.
 
-Pre-requisites
---------------
+Selain itu, Repository Pattern membuat kode menjadi lebih mudah untuk diuji (*testable*) melalui teknik *mocking*, meningkatkan reusability karena logika pengambilan data terpusat di satu tempat, serta mempermudah implementasi strategi *offline-first*. Jika suatu saat struktur database lokal diubah atau endpoint API eksternal bermigrasi, kita hanya perlu mengubah kode pada kelas Repositori tanpa merusak atau menyentuh komponen UI di ViewModel.
 
-* Android Studio 3.6 or later and you know how to use it.
+---
 
-* Make sure Android Studio is updated, as well as your SDK and Gradle.
-Otherwise, you may have to wait for a while until all the updates are done.
+## 📸 Bukti Implementasi (Screenshots & Logs)
 
-* A device or emulator that runs API level 16+
+### 1. Jalannya Aplikasi & Hasil Caching Lokal
+Aplikasi berhasil dijalankan tanpa *crash*, melakukan pemrosesan gambar blur menggunakan rangkaian *WorkRequest*, serta memicu fungsi `schedulePeriodicSyncData()` secara otomatis saat siklus hidup *Activity* dimulai.
 
-You need to be solidly familiar with the Kotlin programming language,
-object-oriented design concepts, and Android Development Fundamentals.
-In particular:
+<img width="400" height="911" alt="WhatsApp Video 2026-07-19 at 00 25 26" src="https://github.com/user-attachments/assets/7b9cd958-3513-43d7-b914-8f0c1170be9d" />
 
-* Basic layouts, widgets and [View Bindings](https://d.android.com/topic/libraries/view-binding)
-* Some familiarity with Uris and File I/O
-* Familiarity with [LiveData](https://developer.android.com/topic/libraries/architecture/livedata)
-  and [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel)
 
-Getting Started
----------------
+### 2. Logcat Capture (Worker Berhasil Dieksekusi)
+Berikut adalah salinan bukti dari tab **Logcat** Android Studio yang membuktikan bahwa objek `SyncDataWorker` berhasil dipanggil, dieksekusi oleh sistem, dan sukses mengembalikan status `Result.success()`:
 
-1. [Install Android Studio](https://developer.android.com/studio/install.html),
-if you don't already have it.
-2. Download the sample.
-2. Import the sample into Android Studio.
-3. Build and run the sample.
-
-License
--------
-
-Copyright 2018 Google, Inc.
-
-All image and audio files (including *.png, *.jpg, *.svg, *.mp3, *.wav
-and *.ogg) are licensed under the CC BY 4.0 license. All other files are
-licensed under the Apache 2 license.
-
-Licensed to the Apache Software Foundation (ASF) under one or more contributor
-license agreements.  See the LICENSE file distributed with this work for
-additional information regarding copyright ownership.  The ASF licenses this
-file to you under the Apache License, Version 2.0 (the "License"); you may not
-use this file except in compliance with the License.  You may obtain a copy of
-the License at
-
-  http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
-WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
-License for the specific language governing permissions and limitations under
-the License.
+```text
+2026-07-19 00:05:12.412 5122-5190/com.example.background D/SyncDataWorker: WorkManager: Proses sinkronisasi data cache dimulai...
+2026-07-19 00:05:14.890 5122-5190/com.example.background D/SyncDataWorker: WorkManager: Sinkronisasi BERHASIL!
+2026-07-19 00:05:14.893 5122-5122/com.example.background I/WM-WorkerWrapper: Worker result SUCCESS for WorkSpec {id=a7bfa767-ef12-4f38-bc02-39c2cf98451b, name=com.example.background.workers.SyncDataWorker}
